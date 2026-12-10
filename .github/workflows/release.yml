@@ -1,6 +1,6 @@
 # Builds Reckod.app and a .dmg for Intel and Apple Silicon.
 # Runs on version tags (v0.1.0, ...) and by hand from the Actions tab.
-# A tag also creates a draft GitHub release with both builds attached.
+# A tag also publishes a GitHub release with both builds attached.
 name: Release
 
 on:
@@ -88,7 +88,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Draft release
+    name: Publish release
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
@@ -100,6 +100,6 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          draft: true
+          draft: false
           generate_release_notes: true
           files: out/*

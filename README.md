@@ -252,7 +252,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-It creates a draft release with both builds attached; check it and publish it on GitHub. To build without releasing, run the workflow from the Actions tab and download the builds from the run. Keep the tag in step with `version` in `src-tauri/tauri.conf.json`, which names the files.
+When both builds pass, it publishes the release with both attached. To build without releasing, run the workflow from the Actions tab and download the builds from the run. Keep the tag in step with `version` in `src-tauri/tauri.conf.json`, which names the files.
 
 ### Develop
 
