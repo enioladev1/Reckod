@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs dockerd. "host-gateway" (--add-host=host.docker.internal:host-gateway)
+# resolves to the Mac, the VM's NAT gateway.
+GW=$(ip route | awk '/default/ {print $3; exit}')
+exec /usr/bin/dockerd --config-file /etc/docker/daemon.json ${GW:+--host-gateway-ip=$GW} >>/var/log/dockerd.log 2>&1

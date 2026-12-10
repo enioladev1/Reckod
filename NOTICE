@@ -1,0 +1,23 @@
+Reckod
+Copyright 2026 The Reckod contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party notices
+===================
+
+src-tauri/src/vmm.rs is adapted from Kiri's crates/kiri-vmm/src/apple.rs
+(Kiri, Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0).
+It was modified: reduced to the parts Reckod uses (boot, disk, shares,
+NAT, vsock connect, memory balloon, stop) and renamed.
+
+Bundled in Reckod.app (not in this repository; fetched and verified by
+guest/build.py and scripts/fetch-host-tools.sh at build time):
+- Linux kernel (Alpine linux-virt), GPL-2.0-only. Source: Alpine aports
+  (https://gitlab.alpinelinux.org/alpine/aports) for the version listed in
+  Resources/guest/manifest.json.
+- Alpine Linux packages (busybox, musl, docker-engine, containerd, runc,
+  iptables, socat, e2fsprogs, kmod and dependencies), each under its own
+  licence as recorded in the package metadata; sources from Alpine aports.
+- Docker CLI (Apache-2.0), Docker Compose (Apache-2.0), Docker Buildx
+  (Apache-2.0): official release binaries.

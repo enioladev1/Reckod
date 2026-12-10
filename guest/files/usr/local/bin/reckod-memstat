@@ -1,0 +1,3 @@
+#!/bin/sh
+# Memory use for the host's balloon control, one line per second.
+exec /usr/local/bin/reckod-relay memstat

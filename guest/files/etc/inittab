@@ -1,0 +1,8 @@
+# Reckod guest (busybox init)
+::sysinit:/etc/reckod/boot.sh
+::respawn:/usr/local/bin/reckod-dockerd
+::respawn:/usr/bin/socat -t 86400 VSOCK-LISTEN:2375,reuseaddr,fork EXEC:/usr/local/bin/reckod-engine
+::respawn:/usr/bin/socat -t 86400 VSOCK-LISTEN:2376,reuseaddr,fork EXEC:/usr/local/bin/reckod-portfwd
+::respawn:/usr/bin/socat -t 86400 VSOCK-LISTEN:2377,reuseaddr,fork EXEC:/usr/local/bin/reckod-control
+::respawn:/usr/bin/socat VSOCK-LISTEN:2378,reuseaddr,fork EXEC:/usr/local/bin/reckod-memstat
+::shutdown:/etc/reckod/shutdown.sh

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Published container ports: the host sends "<port>\n", then framed data.
+exec /usr/local/bin/reckod-relay tcp

@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens as RGB channels so Tailwind opacity modifiers work on
+   Safari 15 (macOS 12 WebKit): no color-mix()/oklch needed. */
+:root {
+  --bg: 248 250 252;
+  --surface: 255 255 255;
+  --surface-2: 241 245 249;
+  --border: 226 232 240;
+  --fg: 15 23 42;
+  --muted: 100 116 139;
+  --primary: 2 132 199;
+  --primary-hover: 3 105 161;
+  --primary-fg: 255 255 255;
+  --primary-soft: rgb(2 132 199 / 0.1);
+}
+
+.dark {
+  --bg: 11 17 32;
+  --surface: 17 24 39;
+  --surface-2: 22 32 51;
+  --border: 30 41 59;
+  --fg: 241 245 249;
+  --muted: 148 163 184;
+  --primary: 56 189 248;
+  --primary-hover: 14 165 233;
+  --primary-fg: 11 17 32;
+  --primary-soft: rgb(56 189 248 / 0.12);
+}
+
+@layer base {
+  * {
+    border-color: rgb(var(--border));
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: rgb(var(--bg));
+    color: rgb(var(--fg));
+    font-family: theme("fontFamily.sans");
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+    overflow: hidden;
+  }
+  input,
+  textarea,
+  select,
+  .selectable {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--border));
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--primary));
+    outline-offset: 1px;
+  }
+}
+
+.xterm {
+  padding: 8px;
+}

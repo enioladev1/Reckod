@@ -1,0 +1,10 @@
+#!/bin/sh
+# Control channel from the host: poweroff | time <unix-seconds> | trim | ping
+read -r cmd arg
+case "$cmd" in
+  poweroff) echo ok; poweroff ;;
+  time) case "$arg" in ''|*[!0-9]*) echo bad ;; *) date -u -s "@$arg" >/dev/null && echo ok ;; esac ;;
+  trim) fstrim /mnt/data >/dev/null 2>&1; echo ok ;;
+  ping) echo pong ;;
+  *) echo unknown ;;
+esac

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Docker Engine API for the Mac's ~/.reckod/run/docker.sock (framed input).
+exec /usr/local/bin/reckod-relay unix /var/run/docker.sock

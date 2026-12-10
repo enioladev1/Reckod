@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+src-tauri/target/
+guest/relay/target/
+src-tauri/gen/
+
+# Generated at build time, never committed (large binaries):
+# python3 guest/build.py, scripts/fetch-host-tools.sh
+src-tauri/resources/bin/
+src-tauri/resources/guest/
+guest/.cache/
+
+# Release artifacts
+*.dmg
+*.app.tar.gz
+
+# Logs and local environment
+*.log
+.env
+.env.*
+*.local
+
+# Editors and OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.claude/settings.local.json

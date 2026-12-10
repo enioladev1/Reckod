@@ -1,0 +1,50 @@
+#!/bin/busybox sh
+# Reckod boot stage (initramfs). Prepares the data disk, installs or updates
+# the guest OS from the app bundle when needed, then hands over to it.
+#
+#   /dev/vda           data disk (ext4): rootfs-<id>/, docker/, containerd/
+#   virtiofs "guest"   the app's Resources/guest folder (read-only)
+/bin/busybox --install -s /bin
+export PATH=/bin:/sbin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+
+say() { echo "reckod-init: $*" > /dev/console; }
+fail() { say "FATAL: $*"; sleep 2; poweroff -f; }
+
+while read -r m; do
+  [ -n "$m" ] && insmod "/lib/modules/$m" 2>/dev/null
+done < /lib/modules/load-order
+
+ROOTFS_ID=$(sed -n 's/.*reckod\.rootfs=\([0-9a-f]*\).*/\1/p' /proc/cmdline)
+[ -n "$ROOTFS_ID" ] || fail "no reckod.rootfs= on the kernel command line"
+
+# The disk may take a moment to appear.
+i=0; while [ ! -b /dev/vda ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i+1)); done
+[ -b /dev/vda ] || fail "data disk /dev/vda not found"
+
+if ! mount -t ext4 /dev/vda /data 2>/dev/null; then
+  say "formatting data disk"
+  mkfs.ext4 -q -F -L reckod-data -E lazy_itable_init=1,lazy_journal_init=1 /dev/vda || fail "mkfs failed"
+  mount -t ext4 /dev/vda /data || fail "cannot mount data disk"
+fi
+
+R=/data/rootfs-$ROOTFS_ID
+if [ ! -e "$R/.complete" ]; then
+  say "installing guest OS $ROOTFS_ID"
+  mount -t virtiofs -o ro guest /guest || fail "cannot mount guest share"
+  rm -rf /data/rootfs-*.tmp
+  mkdir -p "$R.tmp"
+  tar -xzf /guest/rootfs.tar.gz -C "$R.tmp" || fail "rootfs extract failed"
+  touch "$R.tmp/.complete"
+  mv "$R.tmp" "$R"
+  umount /guest
+  for old in /data/rootfs-*; do [ "$old" != "$R" ] && rm -rf "$old"; done
+fi
+
+mount --bind "$R" /newroot || fail "cannot bind rootfs"
+umount -l /data
+umount /proc /sys
+umount -l /dev
+exec switch_root /newroot /sbin/init

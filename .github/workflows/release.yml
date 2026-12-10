@@ -1,0 +1,103 @@
+# Builds Reckod.app and a .dmg for Intel and Apple Silicon.
+# Runs on version tags (v0.1.0, ...) and by hand from the Actions tab.
+# A tag also creates a draft GitHub release with both builds attached.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: macos-15-intel
+          - arch: aarch64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    env:
+      # Same floor as bundle.macOS.minimumSystemVersion: runs on macOS 12+.
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch }}-apple-darwin,${{ matrix.arch }}-unknown-linux-musl
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            src-tauri
+            guest/relay
+
+      - name: Cache guest downloads
+        uses: actions/cache@v4
+        with:
+          path: guest/.cache
+          key: guest-${{ matrix.arch }}-${{ hashFiles('guest/build.py') }}
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the Linux guest
+        run: python3 guest/build.py --arch ${{ matrix.arch }}
+
+      - name: Fetch docker, compose and buildx
+        run: scripts/fetch-host-tools.sh ${{ matrix.arch }}
+
+      - name: Build Reckod.app and .dmg
+        run: pnpm tauri build --target ${{ matrix.arch }}-apple-darwin --bundles app,dmg
+
+      - name: Collect builds
+        id: out
+        run: |
+          VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          BUNDLE=src-tauri/target/${{ matrix.arch }}-apple-darwin/release/bundle
+          mkdir -p out
+          cp "$BUNDLE"/dmg/*.dmg "out/Reckod_${VERSION}_${{ matrix.arch }}.dmg"
+          # ditto keeps the bundle's symlinks and code signature intact.
+          ditto -c -k --keepParent "$BUNDLE/macos/Reckod.app" "out/Reckod_${VERSION}_${{ matrix.arch }}.app.zip"
+          codesign --verify --deep --strict "$BUNDLE/macos/Reckod.app"
+          /usr/bin/lipo -archs "$BUNDLE/macos/Reckod.app/Contents/MacOS/reckod"
+          ls -lh out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Reckod-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: out/*
