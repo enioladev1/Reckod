@@ -13,14 +13,16 @@ permissions:
 
 jobs:
   build:
-    name: macOS ${{ matrix.arch }}
+    name: macOS ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - arch: x86_64
+            name: Intel
             runner: macos-15-intel
           - arch: aarch64
+            name: Apple-Silicon
             runner: macos-15
     runs-on: ${{ matrix.runner }}
     env:
@@ -72,16 +74,16 @@ jobs:
           VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
           BUNDLE=src-tauri/target/${{ matrix.arch }}-apple-darwin/release/bundle
           mkdir -p out
-          cp "$BUNDLE"/dmg/*.dmg "out/Reckod_${VERSION}_${{ matrix.arch }}.dmg"
+          cp "$BUNDLE"/dmg/*.dmg "out/Reckod_${VERSION}_${{ matrix.name }}.dmg"
           # ditto keeps the bundle's symlinks and code signature intact.
-          ditto -c -k --keepParent "$BUNDLE/macos/Reckod.app" "out/Reckod_${VERSION}_${{ matrix.arch }}.app.zip"
+          ditto -c -k --keepParent "$BUNDLE/macos/Reckod.app" "out/Reckod_${VERSION}_${{ matrix.name }}.app.zip"
           codesign --verify --deep --strict "$BUNDLE/macos/Reckod.app"
           /usr/bin/lipo -archs "$BUNDLE/macos/Reckod.app/Contents/MacOS/reckod"
           ls -lh out
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Reckod-${{ matrix.arch }}
+          name: Reckod-${{ matrix.name }}
           path: out/*
           if-no-files-found: error
 

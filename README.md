@@ -70,8 +70,8 @@ Download the build for your Mac from the [Releases](../../releases) page:
 
 | Your Mac | Download |
 | --- | --- |
-| Apple Silicon (M1 and later) | `Reckod_<version>_aarch64.dmg` |
-| Intel | `Reckod_<version>_x86_64.dmg` |
+| Apple Silicon (M1 and later) | `Reckod_<version>_Apple-Silicon.dmg` |
+| Intel | `Reckod_<version>_Intel.dmg` |
 
 Not sure which one? Choose **Apple menu → About This Mac**: it shows **Chip** on Apple Silicon and **Processor** on Intel.
 
